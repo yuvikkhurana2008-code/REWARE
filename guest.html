@@ -1,0 +1,431 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Rewear | Your wardrobe</title>
+
+  <link rel="stylesheet" href="style.css">
+  <script src="script.js" defer></script>
+  <script src="photo-preview.js" defer></script>
+
+  <style>
+    /* Welcome screen */
+    #welcome-screen {
+      min-height: 100vh;
+      min-height: 100svh;
+      display: grid;
+      grid-template-columns: 1.1fr 1fr;
+    }
+
+    .welcome-intro,
+    .welcome-entry {
+      padding: clamp(28px, 6vw, 88px);
+    }
+
+    .welcome-intro {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 72px;
+      background: #203d32;
+      color: #f7f5ef;
+    }
+
+    .welcome-brand {
+      font: bold 36px Georgia, serif;
+      letter-spacing: -2px;
+    }
+
+    .welcome-intro h1 {
+      max-width: 11ch;
+      margin: 0 0 20px;
+      color: inherit;
+      font-size: clamp(52px, 6.5vw, 98px);
+      line-height: 0.98;
+      letter-spacing: -0.055em;
+    }
+
+    .welcome-intro p {
+      max-width: 36ch;
+      margin: 0;
+      color: #dce7dc;
+      font-size: 18px;
+    }
+
+    .palette {
+      display: flex;
+      gap: 8px;
+    }
+
+    .palette span {
+      width: 42px;
+      height: 12px;
+      border-radius: 3px;
+    }
+
+    .welcome-entry {
+      display: grid;
+      place-items: center;
+      background: #f7f5ef;
+    }
+
+    .entry-card {
+      width: 100%;
+      max-width: 390px;
+    }
+
+    .entry-card h2 {
+      margin: 0 0 10px;
+      font-size: clamp(32px, 4vw, 48px);
+    }
+
+    .entry-card p {
+      margin: 0 0 24px;
+      color: #53655b;
+    }
+
+    #entry-form {
+      display: grid;
+      gap: 10px;
+    }
+
+    #entry-form input,
+    #entry-form button,
+    #guest-button {
+      min-height: 48px;
+    }
+
+    #guest-button {
+      margin-top: 10px;
+      background: transparent;
+      border: 1px solid #809086;
+      color: #203d32;
+    }
+
+    #guest-button:hover {
+      background: #e9eee5;
+    }
+
+    .entry-card .demo-note {
+      margin: 16px 0 0;
+      font-size: 13px;
+    }
+
+    /* Signed-in navigation */
+    .account-menu {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    #account-name {
+      max-width: 18ch;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    #signout-button {
+      width: auto;
+      margin: 0;
+      padding: 6px 12px;
+      border: 1px solid #a6b8ab;
+      border-radius: 20px;
+      background: transparent;
+      color: white;
+    }
+
+    #signout-button:hover {
+      background: #345347;
+    }
+
+    @media (max-width: 760px) {
+      #welcome-screen {
+        grid-template-columns: 1fr;
+        align-content: start;
+      }
+
+      .welcome-intro {
+        gap: 28px;
+      }
+
+      .welcome-intro h1 {
+        max-width: 14ch;
+      }
+
+      .welcome-entry {
+        padding-block: 36px;
+      }
+
+      .account-menu {
+        gap: 8px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <!-- Welcome screen -->
+  <div id="welcome-screen">
+    <div class="welcome-intro">
+      <div class="welcome-brand">Rewear</div>
+
+      <div>
+        <h1>What can I wear today?</h1>
+        <p>
+          Find a look in your own wardrobe, whether you’re heading
+          to class, giving a presentation or going out.
+        </p>
+      </div>
+
+      <div class="palette" aria-hidden="true">
+        <span style="background: #d7c5a5;"></span>
+        <span style="background: #859983;"></span>
+        <span style="background: #a7b9cb;"></span>
+        <span style="background: #f4efe3;"></span>
+      </div>
+    </div>
+
+    <div class="welcome-entry">
+      <div class="entry-card">
+        <h2>Sign in</h2>
+        <p>Enter your name to open the demo wardrobe.</p>
+
+        <form id="entry-form">
+          <label for="display-name">Your name</label>
+          <input
+            id="display-name"
+            type="text"
+            placeholder="Enter your name"
+            autocomplete="given-name"
+            maxlength="40"
+            required
+          >
+          <button type="submit">Continue with name</button>
+        </form>
+
+        <button id="guest-button" type="button">Explore as guest</button>
+        <p class="demo-note">This demo shares one wardrobe on this browser.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main app -->
+  <div id="app-screen" hidden>
+    <header>
+      <a class="brand" href="#recommendations">Rewear</a>
+
+      <nav aria-label="Main navigation">
+        <a href="#recommendations">Outfit ideas</a>
+        <a href="#wardrobe">My wardrobe</a>
+        <a href="#saved">Saved looks</a>
+      </nav>
+
+      <div class="account-menu">
+        <span id="account-name"></span>
+        <button id="signout-button" type="button">Sign out</button>
+      </div>
+    </header>
+
+    <main>
+      <h1 id="app-heading" tabindex="-1">What can I wear today?</h1>
+
+      <section id="recommendations" aria-label="Outfit suggestions">
+        <form id="recommend-form" class="panel">
+          <label for="weather">What’s the weather like?</label>
+          <select id="weather">
+            <option value="mild">Pleasant</option>
+            <option value="cold">Cold</option>
+            <option value="warm">Warm</option>
+          </select>
+
+          <button type="submit">Suggest outfits</button>
+        </form>
+
+        <p id="recommend-message" role="status"></p>
+        <div id="recommend-grid" class="cards"></div>
+      </section>
+
+      <section id="wardrobe">
+        <h2>My wardrobe</h2>
+
+        <div class="wardrobe-layout">
+          <div>
+            <label for="search">Find a piece</label>
+            <input id="search" type="search" placeholder="Try sweater or jeans">
+
+            <button id="sample-toggle" type="button">
+              Show sample wardrobe
+            </button>
+
+            <p id="wardrobe-message" role="status"></p>
+            <div id="wardrobe-grid" class="cards"></div>
+          </div>
+
+          <form id="listing-form" class="panel">
+            <h2>Add a piece</h2>
+
+            <label for="item-name">Clothing name</label>
+            <input id="item-name" placeholder="e.g. Beige crewneck" required>
+
+            <label for="category">Category</label>
+            <select id="category" required>
+              <option value="">Choose a category</option>
+              <option value="top">Top</option>
+              <option value="bottom">Bottom</option>
+              <option value="layer">Layer</option>
+              <option value="shoes">Shoes</option>
+            </select>
+
+            <label for="colour">Main colour (optional)</label>
+            <select id="colour">
+              <option value="">Choose a colour</option>
+              <option>Black</option>
+              <option>White</option>
+              <option>Grey</option>
+              <option>Beige</option>
+              <option>Navy</option>
+              <option>Blue</option>
+              <option>Green</option>
+              <option>Brown</option>
+              <option>Pink</option>
+              <option>Lavender</option>
+              <option>Red</option>
+              <option>Yellow</option>
+              <option>Other</option>
+            </select>
+
+            <label for="photo">Photo (optional, max 500 KB)</label>
+            <input id="photo" type="file" accept="image/jpeg,image/png,image/webp">
+            <img id="photo-preview" alt="Selected clothing photo" hidden>
+
+            <button type="submit">Add to wardrobe</button>
+          </form>
+        </div>
+      </section>
+
+      <section id="saved">
+        <h2>Saved looks</h2>
+        <p id="saved-message" role="status"></p>
+        <div id="saved-grid" class="cards"></div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    document.addEventListener("DOMContentLoaded", function () {
+      const sessionKey = "rewear-demo-display-name";
+      const welcomeScreen = document.getElementById("welcome-screen");
+      const appScreen = document.getElementById("app-screen");
+      const entryForm = document.getElementById("entry-form");
+      const nameInput = document.getElementById("display-name");
+      const accountName = document.getElementById("account-name");
+
+      function openApp(name) {
+        accountName.textContent = name;
+        welcomeScreen.hidden = true;
+        appScreen.hidden = false;
+        document.getElementById("app-heading").focus();
+      }
+
+      function enterDemo(name) {
+        sessionStorage.setItem(sessionKey, name);
+        openApp(name);
+      }
+
+      entryForm.addEventListener("submit", function (event) {
+        event.preventDefault();
+
+        const name = nameInput.value.trim();
+
+        if (!name) {
+          nameInput.setCustomValidity("Please enter your name.");
+          nameInput.reportValidity();
+          return;
+        }
+
+        enterDemo(name);
+      });
+
+      nameInput.addEventListener("input", function () {
+        nameInput.setCustomValidity("");
+      });
+
+      document.getElementById("guest-button").addEventListener("click", function () {
+        enterDemo("Guest");
+      });
+
+      document.getElementById("signout-button").addEventListener("click", function () {
+        sessionStorage.removeItem(sessionKey);
+        // Reload to clear unfinished forms, previews and previous suggestions.
+        window.location.reload();
+      });
+
+      const activeName = sessionStorage.getItem(sessionKey);
+      if (activeName) openApp(activeName);
+
+      // Sample wardrobe for the college demo
+      const demoKey = "rewear-show-samples";
+      const toggle = document.getElementById("sample-toggle");
+
+      const samples = [
+        { id: "demo-green-shirt", name: "Green-striped shirt", category: "top", colour: "Green" },
+        { id: "demo-white-tee", name: "White tee", category: "top", colour: "White" },
+        { id: "demo-plaid-shirt", name: "Navy plaid shirt", category: "top", colour: "Navy" },
+        { id: "demo-black-jeans", name: "Black jeans", category: "bottom", colour: "Black" },
+        { id: "demo-beige-chinos", name: "Beige chinos", category: "bottom", colour: "Beige" },
+        { id: "demo-crewneck", name: "Beige crewneck", category: "layer", colour: "Beige" },
+        { id: "demo-denim-jacket", name: "Denim jacket", category: "layer", colour: "Blue" },
+        { id: "demo-sneakers", name: "White sneakers", category: "shoes", colour: "White" }
+      ];
+
+      function setSamplesVisible(visible) {
+        let pieces = loadWardrobe();
+
+        if (visible) {
+          const existingIds = new Set(pieces.map(piece => piece.id));
+
+          for (const sample of samples) {
+            if (!existingIds.has(sample.id)) pieces.push(sample);
+          }
+        } else {
+          const sampleIds = new Set(samples.map(sample => sample.id));
+          const savedIds = new Set(
+            readList(outfitsKey).flatMap(outfit => outfit.pieceIds)
+          );
+
+          pieces = pieces.filter(function (piece) {
+            return !sampleIds.has(piece.id) || savedIds.has(piece.id);
+          });
+        }
+
+        saveList(wardrobeKey, pieces);
+        localStorage.setItem(demoKey, visible ? "on" : "off");
+
+        toggle.textContent = visible
+          ? "Hide sample wardrobe"
+          : "Show sample wardrobe";
+
+        clearSuggestions();
+        renderWardrobe();
+      }
+
+      function applyDemoSetting(visible) {
+        try {
+          setSamplesVisible(visible);
+        } catch {
+          alert("Could not update the sample wardrobe. Check browser storage.");
+        }
+      }
+
+      applyDemoSetting(localStorage.getItem(demoKey) !== "off");
+
+      toggle.addEventListener("click", function () {
+        applyDemoSetting(localStorage.getItem(demoKey) === "off");
+      });
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,27 @@
+Phase 1 — Foundation
+[x] Finalize project concept
+[ ] Define brand identity
+[ ] Create GitHub repository
+[ ] Design website wireframes
+[ ] Build responsive landing page
+
+Phase 2 — Core functionality
+[ ] Build digital wardrobe page
+[ ] Implement clothing uploads
+[ ] Add clothing categories and colours
+[ ] Implement local data storage
+[ ] Develop outfit recommendation algorithm
+
+Phase 3 — Product experience
+[ ] Create dashboard
+[ ] Add saved outfits
+[ ] Build wardrobe utilization tracker
+[ ] Integrate authentication and database
+[ ] Test mobile responsiveness
+
+Phase 4 — College showcase
+[ ] Recruit student beta testers
+[ ] Collect user feedback
+[ ] Prepare project documentation
+[ ] Create professional pitch deck
+[ ] Prepare live demonstration
